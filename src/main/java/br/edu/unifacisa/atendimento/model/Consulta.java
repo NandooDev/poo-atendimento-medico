@@ -1,5 +1,6 @@
 package br.edu.unifacisa.atendimento.model;
 
+import br.edu.unifacisa.atendimento.exception.RegraNegocioException;
 import java.time.LocalDateTime;
 
 public class Consulta {
@@ -18,7 +19,8 @@ public class Consulta {
         setPaciente(paciente);
         setMedico(medico);
         setDataHora(dataHora);
-        setStatus(status);
+        if (status == null) throw new IllegalArgumentException("O status da consulta é obrigatório.");
+        this.status = status;
         setObservacoes(observacoes);
     }
 
@@ -47,13 +49,22 @@ public class Consulta {
     }
 
     public StatusConsulta getStatus() { return status; }
-    public void setStatus(StatusConsulta status) {
-        if (status == null) throw new IllegalArgumentException("O status da consulta é obrigatório.");
-        this.status = status;
-    }
-
     public String getObservacoes() { return observacoes; }
     public void setObservacoes(String observacoes) { this.observacoes = observacoes; }
+
+    public void cancelar() {
+        if (status != StatusConsulta.AGENDADA) throw new RegraNegocioException("Somente uma consulta agendada pode ser cancelada.");
+        status = StatusConsulta.CANCELADA;
+    }
+
+    public void registrarAtendimento(Medico responsavel, String observacoes) {
+        if (status != StatusConsulta.AGENDADA) throw new RegraNegocioException("Somente uma consulta agendada pode ser realizada.");
+        if (responsavel == null || responsavel.getId() <= 0 || medico == null || responsavel.getId() != medico.getId())
+            throw new RegraNegocioException("Somente o médico da consulta pode registrar o atendimento.");
+        if (observacoes == null || observacoes.isBlank()) throw new RegraNegocioException("As observações do atendimento são obrigatórias.");
+        this.observacoes = observacoes.trim();
+        status = StatusConsulta.REALIZADA;
+    }
 
     @Override
     public String toString() {
