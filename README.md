@@ -1,40 +1,31 @@
-# Atendimento Médico — 1ª entrega
+# Atendimento Médico — 2ª entrega
 
-Projeto Java 17 com Maven para o banco MySQL do sistema de atendimento médico. Nesta etapa, o programa conecta ao banco, lê usuários e consultas via JDBC e apresenta os registros como objetos de domínio.
+Aplicação Java 17 de console com MySQL 8, JDBC, DAO, regras de negócio e testes JUnit 5.
 
-O `banco/schema.sql` é compatível com o schema de `atendimento-medico`: ambos usam o banco `atendimento_medico` e as mesmas tabelas, colunas, tipos, ENUMs e restrições. A carga de dados Java usa registros fictícios próprios, sem IDs fixos, para coexistir com os dados iniciais da API.
+## Preparação
 
-## Requisitos
+1. Execute `banco/schema.sql` no MySQL 8.
+2. Execute `banco/dados.sql` no banco `atendimento_medico`. A carga pode ser repetida sem duplicar registros. As seis contas de exemplo usam a senha fictícia `senha123`, armazenada em BCrypt custo 10. O script também atualiza as senhas em texto da carga da 1ª entrega.
+3. Copie `src/main/resources/db.properties.example` para `src/main/resources/db.properties` e configure o acesso local. O arquivo real é ignorado pelo Git.
+4. Execute `mvn compile exec:java` para abrir o menu. Execute `mvn test` para rodar os testes automatizados.
 
-- Java 17 ou superior
-- Maven
-- MySQL 8
+## Operações
 
-## Preparar o banco
+O menu permite cadastrar, editar, excluir, buscar por ID e e-mail e listar usuários; agendar, cancelar e registrar atendimentos; e listar consultas por médico, paciente ou data. A edição preserva campos deixados vazios. O perfil não muda durante a edição.
 
-Na raiz do projeto, execute os scripts no MySQL:
+As regras de agendamento e transição ficam em `ConsultaService` e `Consulta`. `UsuarioDAO` grava senhas em BCrypt `$2a$` custo 10, aceito pelo projeto REST. Os DAOs usam `PreparedStatement` e fecham os recursos JDBC com try-with-resources. Falhas de banco são apresentadas sem detalhes de SQL.
 
-```bash
-mysql -u root -p < banco/schema.sql
-mysql -u root -p atendimento_medico < banco/dados.sql
-```
-
-Os dados são fictícios e podem ser carregados novamente sem duplicar registros.
-
-## Configurar e executar
-
-Copie `src/main/resources/db.properties.example` para `src/main/resources/db.properties`, informe usuário e senha do MySQL e execute:
-
-```bash
-mvn compile exec:java
-```
-
-O arquivo `db.properties` contém credenciais locais e é ignorado pelo Git. O programa informa se a conexão foi estabelecida; em caso de falha, exibe uma mensagem sem revelar credenciais nem detalhes internos do SQL.
+Os testes usam H2 em memória com esquema compatível para testar CRUD, hash, filtros e regras sem depender de um MySQL local. O esquema de produção permanece em `banco/schema.sql`.
 
 ## Estrutura
 
-- `banco/schema.sql` e `banco/dados.sql`: banco e dados iniciais no contrato solicitado.
-- `docs/diagrama-classes.png`: diagrama UML das classes da primeira entrega.
-- `src/main/java/br/edu/unifacisa/atendimento/model`: classes de domínio e enums.
-- `src/main/java/br/edu/unifacisa/atendimento/db/ConexaoBD.java`: conexão JDBC baseada em properties.
-- `src/main/java/br/edu/unifacisa/atendimento/Main.java`: leitura com `PreparedStatement` e fechamento de recursos com try-with-resources.
+- `banco/`: esquema e dados fictícios.
+- `docs/`: diagrama de domínio da 1ª entrega e diagrama complementar da camada da 2ª entrega.
+- `src/main/java/.../model`: classes de domínio e enums.
+- `src/main/java/.../dao`: interface genérica e DAOs JDBC.
+- `src/main/java/.../service`: operações de consulta e validações.
+- `src/main/java/.../exception`: exceções de negócio e persistência.
+- `src/main/java/.../Main.java`: menu de console.
+- `src/test/java`: testes JUnit 5.
+
+O documento de submissão e o vídeo devem ser preenchidos e gravados pela equipe com seus nomes, matrículas e links.
